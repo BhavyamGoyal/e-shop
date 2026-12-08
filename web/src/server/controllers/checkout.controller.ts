@@ -11,6 +11,7 @@ import type { BaseDeliveryPartner } from "../services/delivery/base-delivery-par
 import { estimateDelivery, requireServiceable } from "../services/delivery/delivery-estimate.service";
 import { buildInvoiceData, invoiceTotal } from "../services/invoice-data.service";
 import { applyCoupon } from "../services/coupon-pricing.service";
+import { notifyOrderCreated } from "../services/discord.service";
 import { settlePayment } from "../services/payment-settlement.service";
 import { earnedPoints, maxRedeemablePoints, pointsValuePaise } from "../services/tingle-points.service";
 import {
@@ -128,6 +129,7 @@ export const checkoutController = {
       amount: payable,
       currency: CURRENCY,
     });
+    notifyOrderCreated({ orderNumber, email: buyer.email, total: payable, items: cart.items });
     return {
       orderNumber,
       razorpayOrderId,

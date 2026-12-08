@@ -1,9 +1,11 @@
 import type { CartCustomization, ParamValues } from "@/customizers/core";
-import { requireStaff } from "../auth/guard";
+import { optionalCustomer, requireStaff } from "../auth/guard";
 import { readSession, type Session } from "../auth/session";
 import { NotFoundError, UnauthorizedError } from "../http/errors";
 import { cartRepository, type StoredCart } from "../repositories/cart.repository";
+import { productRepository } from "../repositories/product.repository";
 import { userRepository, type StoredUser } from "../repositories/user.repository";
+import { notifyCartAdd } from "../services/discord.service";
 import type { CartDetail, CartLineRecord, CartSummary } from "../types/cart.types";
 
 type Raw = Record<string, unknown>;
@@ -69,6 +71,13 @@ export const cartController = {
     const user: StoredUser | null = await userRepository.findById(session.userId);
     if (!user) throw new UnauthorizedError();
     await cartRepository.save(session.userId, user.email, user.name ?? "", parseLines(payload));
+  },
+
+  async reportAdd(payload: unknown): Promise<void> {
+    const handle: string = asText(((payload ?? {}) as Raw).handle);
+    if (!(await productRepository.findByHandle(handle))) throw new NotFoundError("Product not found");
+    const user: StoredUser | null = await optionalCustomer();
+    notifyCartAdd(user?.email ?? null, handle);
   },
 
   async list(): Promise<CartSummary[]> {

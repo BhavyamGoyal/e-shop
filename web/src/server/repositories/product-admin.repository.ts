@@ -25,6 +25,7 @@ function buildFilter(query: ProductListQuery): FilterQuery<ProductDocument> {
   if (query.title) clauses.push({ $or: [{ title: new RegExp(escapeRegex(query.title), "i") }, { handle: new RegExp(escapeRegex(query.title), "i") }] });
   if (query.productType) clauses.push({ productType: new RegExp(escapeRegex(query.productType), "i") });
   if (query.available !== null) clauses.push({ available: query.available });
+  if (query.active !== null) clauses.push(query.active ? { active: { $ne: false } } : { active: false });
   return clauses.length ? { $and: clauses } : {};
 }
 

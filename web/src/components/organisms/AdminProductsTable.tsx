@@ -6,9 +6,19 @@ import type { ProductListRow } from "@/server/types/admin.types";
 import { Button } from "@/components/atoms/Button";
 import { TagPicker } from "@/components/organisms/TagPicker";
 import { Table } from "@/components/organisms/Table/Table";
-import type { ColumnConfig } from "@/components/organisms/Table/Table.types";
+import type { ColumnConfig, ColumnFilterOption } from "@/components/organisms/Table/Table.types";
 
 const LINK_CLASS = "text-sm font-medium text-primary hover:underline";
+
+const STATUS_OPTIONS: ColumnFilterOption[] = [
+  { value: "true", label: "Available" },
+  { value: "false", label: "Hidden" },
+];
+
+const ACTIVE_OPTIONS: ColumnFilterOption[] = [
+  { value: "true", label: "Active" },
+  { value: "false", label: "Inactive" },
+];
 
 export function AdminProductsTable() {
   const table = useProductsTable();
@@ -85,6 +95,9 @@ export function AdminProductsTable() {
       key: "available",
       header: "status",
       sortable: true,
+      filterable: true,
+      filterOptions: STATUS_OPTIONS,
+      filterAllLabel: "All statuses",
       filterValue: (row) => (row.available ? "Available" : "Hidden"),
       render: (row) => (row.available ? "Available" : "Hidden"),
     },
@@ -92,6 +105,9 @@ export function AdminProductsTable() {
       key: "active",
       header: "active",
       sortable: true,
+      filterable: true,
+      filterOptions: ACTIVE_OPTIONS,
+      filterAllLabel: "All",
       filterValue: (row) => (row.active ? "Active" : "Inactive"),
       render: (row) => (
         <Button

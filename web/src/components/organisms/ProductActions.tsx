@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { QuantityStepper } from "../molecules";
+import { reportCartAdd } from "@/lib/cart-add-api";
 import { useCartStore } from "@/stores/cart/Cart.store";
 import type { CartItem } from "@/stores/cart/Cart.types";
 
@@ -24,6 +25,7 @@ export function ProductActions({ inStock, item, customizeHref = null }: ProductA
 
   const addToCart = (): void => {
     add({ ...item, quantity });
+    reportCartAdd(item.handle);
     setAdded(true);
     window.setTimeout((): void => setAdded(false), ADDED_MESSAGE_MS);
   };

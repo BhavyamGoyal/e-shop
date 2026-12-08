@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/atoms";
 import { QuantityStepper } from "@/components/molecules";
-import { buildCartKey, newCustomizationId, parseCartKey, type ParsedCartKey } from "@/lib/cart-key";
+import { reportCartAdd } from "@/lib/cart-add-api";
+import { buildCartKey,newCustomizationId, parseCartKey, type ParsedCartKey } from "@/lib/cart-key";
 import { resolveCustomization } from "@/lib/customizer-api";
 import type { CustomizeProduct } from "@/lib/customize-page";
 import type { CustomizerRecord } from "@/server/types/customizer.types";
@@ -56,8 +57,12 @@ export function CustomizerStudio({ customizer, product, editKey }: CustomizerStu
         quantity,
         customization,
       };
-      if (editing && editKey) replace(editKey, item);
-      else add(item);
+      if (editing && editKey) {
+        replace(editKey, item);
+      } else {
+        add(item);
+        reportCartAdd(item.handle);
+      }
       router.push("/cart");
     } catch (failure: unknown) {
       setError(failure instanceof Error ? failure.message : "Could not save your design");

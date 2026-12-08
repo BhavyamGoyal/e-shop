@@ -167,4 +167,5 @@ export interface ProductListQuery {
   title: string;
   productType: string;
   available: boolean | null;
+  active: boolean | null;
 }

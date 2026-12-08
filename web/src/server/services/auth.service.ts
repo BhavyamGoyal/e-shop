@@ -4,6 +4,7 @@ import type { Session } from "../auth/session";
 import { ValidationError } from "../http/errors";
 import { userRepository, type StoredUser } from "../repositories/user.repository";
 import { EMAIL_PATTERN } from "../validators/contact-input";
+import { notifyNewUser } from "./discord.service";
 
 const ADMIN_EMAIL = "admin@tinglet.com";
 const ADMIN_PASSWORD = "tinglet@2026#123";
@@ -68,6 +69,7 @@ export async function registerUser(name: string, email: string, password: string
     passwordHash: await hashPassword(password),
     role: "customer",
   });
+  notifyNewUser(user.name ?? "", user.email);
   return toSession(user);
 }
 
@@ -89,5 +91,6 @@ export async function loginWithGoogle(idToken: string): Promise<Session> {
     passwordHash: "",
     role: "customer",
   });
+  notifyNewUser(user.name ?? "", user.email);
   return toSession(user);
 }
