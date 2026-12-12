@@ -13,7 +13,7 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: {
-    "/api/orders/\\[orderNumber\\]/invoice": ["./node_modules/@expo-google-fonts/noto-sans-devanagari/{400Regular,700Bold}/*.ttf"],
+    "/api/orders/\\[orderNumber\\]/invoice": ["./node_modules/@expo-google-fonts/noto-sans-devanagari/{400Regular,700Bold}/*.ttf", "./public/logo_v1_invoice.png"],
   },
   async headers() {
     return [

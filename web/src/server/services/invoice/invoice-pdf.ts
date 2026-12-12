@@ -10,35 +10,53 @@ const FONT_ROOT = "node_modules/@expo-google-fonts/noto-sans-devanagari";
 const font = (weight: string): Promise<Buffer> =>
   readFile(path.join(process.cwd(), FONT_ROOT, weight, `NotoSansDevanagari_${weight}.ttf`));
 
+const LOGO_PATH = "public/logo_v1_invoice.png";
+const LOGO_WIDTH = 110;
+const LOGO_HEIGHT = 45;
+
 const money = (paise: number): string =>
   (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const day = (iso: string): string =>
   new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
-const stateLabel = (name: string, code: string): string => (code ? `${name} (${code})` : name);
+const stateCodeLines = (code: string): string[] => (code ? [`State code: ${code}`] : []);
 
-function write(doc: PDFKit.PDFDocument, lines: string[], x: number, width: number, align: "left" | "right" = "left"): void {
+function write(doc: PDFKit.PDFDocument, lines: string[], x: number, width: number): void {
   doc.font(FONT_REGULAR).fontSize(8.5);
-  for (const line of lines) doc.text(line, x, doc.y, { width, align });
+  for (const line of lines) doc.text(line, x, doc.y, { width });
 }
 
-function header(doc: PDFKit.PDFDocument, invoice: Invoice): void {
+function writeFields(doc: PDFKit.PDFDocument, fields: [string, string][], right: number): void {
+  doc.fontSize(8.5);
+  for (const [name, value] of fields) {
+    const top: number = doc.y;
+    const label: string = `${name}: `;
+    const labelWidth: number = doc.font(FONT_BOLD).widthOfString(label);
+    const left: number = right - labelWidth - doc.font(FONT_REGULAR).widthOfString(value);
+    doc.font(FONT_BOLD).text(label, left, top, { lineBreak: false });
+    doc.font(FONT_REGULAR).text(value, left + labelWidth, top, { lineBreak: false });
+    doc.y = top + doc.currentLineHeight(true);
+  }
+}
+
+function header(doc: PDFKit.PDFDocument, invoice: Invoice, logo: Buffer): void {
   const width: number = (doc.page.width - MARGIN * 2) / 2;
   const { seller, buyer }: Invoice = invoice;
   doc.font(FONT_BOLD).fontSize(14).text("TAX INVOICE", MARGIN, MARGIN, { align: "center" });
   doc.moveDown(0.5);
   const top: number = doc.y;
-  doc.font(FONT_BOLD).fontSize(11).text(seller.tradeName, MARGIN, top, { width });
-  write(doc, [seller.legalName, seller.address, `State: ${stateLabel(seller.stateName, seller.stateCode)}`, `GSTIN: ${seller.gstin}`], MARGIN, width - 12);
+  doc.image(logo, MARGIN, top, { fit: [LOGO_WIDTH, LOGO_HEIGHT] });
+  doc.y = top + LOGO_HEIGHT + 6;
+  write(doc, [seller.legalName, seller.address, `State: ${seller.stateName}`, ...stateCodeLines(seller.stateCode), `GSTIN: ${seller.gstin}`], MARGIN, width - 12);
   const sellerBottom: number = doc.y;
   doc.y = top;
-  write(doc, [`Invoice no: ${invoice.invoiceNumber}`, `Invoice date: ${day(invoice.issuedAt)}`, `Order no: ${invoice.orderNumber}`, `Order date: ${day(invoice.orderDate)}`, "Reverse charge: No"], MARGIN + width, width, "right");
+  writeFields(doc, [["Invoice no", invoice.invoiceNumber], ["Invoice date", day(invoice.issuedAt)], ["Order no", invoice.orderNumber], ["Order date", day(invoice.orderDate)]], doc.page.width - MARGIN);
   doc.y = Math.max(sellerBottom, doc.y) + 8;
   drawRule(doc);
   doc.y += 6;
   doc.font(FONT_BOLD).fontSize(9).text("Bill to / Ship to", MARGIN, doc.y);
-  write(doc, [buyer.name, buyer.address, `Phone: ${buyer.phone}  Email: ${buyer.email}`, `Place of supply: ${stateLabel(buyer.stateName, buyer.stateCode)}`], MARGIN, width * 2);
+  write(doc, [buyer.name, buyer.address, `Phone: ${buyer.phone}  Email: ${buyer.email}`, `Place of supply: ${buyer.stateName}`, ...stateCodeLines(buyer.stateCode)], MARGIN, width * 2);
   doc.y += 8;
   drawRule(doc);
 }
@@ -50,7 +68,7 @@ function columnsFor(doc: PDFKit.PDFDocument, interState: boolean): Column[] {
   const used: number = fixed.reduce((sum: number, column: Column): number => sum + column.width, 68);
   return [
     { title: "Description", width: doc.page.width - MARGIN * 2 - used, align: "left" },
-    { title: "HSN", width: 40, align: "left" },
+    right("HSN", 40),
     right("GST%", 28),
     ...fixed,
   ];
@@ -78,7 +96,7 @@ function footer(doc: PDFKit.PDFDocument, invoice: Invoice): void {
 }
 
 export async function renderInvoicePdf(invoice: Invoice): Promise<Buffer> {
-  const [regular, bold]: Buffer[] = await Promise.all([font("400Regular"), font("700Bold")]);
+  const [regular, bold, logo]: Buffer[] = await Promise.all([font("400Regular"), font("700Bold"), readFile(path.join(process.cwd(), LOGO_PATH))]);
   const doc: PDFKit.PDFDocument = new PDFDocument({ size: "A4", margin: MARGIN, font: regular as unknown as string });
   const chunks: Buffer[] = [];
   const done: Promise<Buffer> = new Promise<Buffer>((resolve, reject): void => {
@@ -88,7 +106,7 @@ export async function renderInvoicePdf(invoice: Invoice): Promise<Buffer> {
   });
   doc.registerFont(FONT_REGULAR, regular);
   doc.registerFont(FONT_BOLD, bold);
-  header(doc, invoice);
+  header(doc, invoice, logo);
   table(doc, invoice);
   footer(doc, invoice);
   doc.end();
