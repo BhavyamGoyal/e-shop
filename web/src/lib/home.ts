@@ -22,7 +22,7 @@ const TAB_COLLECTIONS = 4;
 const RAIL_SIZE = 12;
 const TAB_SIZE = 10;
 const BUDGET_PRICE = 999;
-const ICON_BASE = "https://static-assets-prod.fnp.com/icons/web";
+const ICON_BASE = "/icons";
 
 const baseQuery: ProductQuery = {
   collections: [],
