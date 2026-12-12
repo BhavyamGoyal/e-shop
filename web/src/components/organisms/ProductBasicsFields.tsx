@@ -98,6 +98,22 @@ export function ProductBasicsFields({ input, onChange }: ProductBasicsFieldsProp
           />
         ))}
         <FormField id="material" label="Material" value={input.material ?? ""}onChange={(e) => onChange({ material: e.target.value })} />
+        <FormField
+          id="hsnCode"
+          label="HSN code"
+          hint="4, 6 or 8 digits, printed on the GST invoice"
+          value={input.hsnCode}
+          onChange={(e) => onChange({ hsnCode: e.target.value })}
+        />
+        <FormField
+          id="gstRate"
+          label="GST rate (%)"
+          type="number"
+          min={0}
+          hint="Included in the price"
+          value={input.gstRate ?? ""}
+          onChange={(e) => onChange({ gstRate: e.target.value === "" ? null : Number(e.target.value) })}
+        />
         <div className="flex flex-col gap-1.5">
           <Label>Tags</Label>
           <TagPicker options={tagOptions} selected={input.tags} onChange={(tags: string[]) => onChange({ tags })} />

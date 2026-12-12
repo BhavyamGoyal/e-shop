@@ -111,6 +111,11 @@ export const productRepository = {
     return ProductModel.findOne({ handle, ...ACTIVE_PRODUCT }).lean<ProductDocument & { _id: { toString(): string } }>();
   },
 
+  async findTaxClass(handle: string): Promise<Pick<ProductDocument, "hsnCode" | "gstRate"> | null> {
+    await connectDb();
+    return ProductModel.findOne({ handle }, { hsnCode: 1, gstRate: 1 }).lean<Pick<ProductDocument, "hsnCode" | "gstRate">>();
+  },
+
   async sitemapEntries(): Promise<ProductSitemapEntry[]> {
     await connectDb();
     const rows: { handle: string; sourceUpdatedAt?: Date | null; publishedAt?: Date | null }[] =

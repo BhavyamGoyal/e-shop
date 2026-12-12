@@ -13,6 +13,8 @@ const lineSchema = new Schema(
     unitAmount: { type: Number, required: true, min: 0, validate: Number.isInteger },
     quantity: { type: Number, required: true, min: 1, max: 99, validate: Number.isInteger },
     customization: { type: Schema.Types.Mixed, default: null },
+    hsnCode: { type: String, default: "" },
+    gstRate: { type: Number, default: null, min: 0 },
   },
   { _id: false },
 );

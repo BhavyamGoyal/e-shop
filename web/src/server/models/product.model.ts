@@ -89,6 +89,8 @@ export const productSchema = new Schema(
     height: { type: Number, default: null, min: 0 },
     weight: { type: Number, default: null, min: 0 },
     material: { type: String, default: "" },
+    hsnCode: { type: String, default: "" },
+    gstRate: { type: Number, default: null, min: 0 },
     price: { type: Number, required: true },
     priceMax: Number,
     compareAtPrice: Number,

@@ -21,6 +21,7 @@ You upload new products to the Tinglet store using the tinglet-products MCP tool
 - `descriptionHtml`: a clean HTML rewrite of the description using `<p>`, `<ul>`, `<li>`, `<h3>`. Keep the text faithful to the source.
 - `categories`: slugs from `list_categories` that clearly match. Otherwise leave empty.
 - `tags`, `vendor`, `productType`, `manufacturingDays`: copy from the JSON when present.
+- `hsnCode` and `gstRate`: copy from the JSON when present.
 - `seoTitle` and `seoDescription`: from `seo.title` and `seo.description`.
 - Products are always created inactive by the tool. The user activates them in the admin.
 - `folder`: the absolute path of the product folder.

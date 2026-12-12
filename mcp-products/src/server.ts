@@ -66,6 +66,8 @@ server.registerTool(
       seoDescription: z.string().default(""),
       manufacturingDays: z.number().int().min(0).default(0),
       available: z.boolean().default(true),
+      hsnCode: z.string().default(""),
+      gstRate: z.number().nullable().default(null),
     },
   },
   async (input): Promise<ToolResult> => {
@@ -99,6 +101,8 @@ server.registerTool(
       compareAtPrice: input.compareAtPrice,
       manufacturingDays: input.manufacturingDays,
       available: input.available,
+      hsnCode: input.hsnCode,
+      gstRate: input.gstRate,
       active: false,
       images: staged.map((image: StagedImage): { url: string; alt: string } => ({ url: image.url, alt: input.title })),
       seoTitle: input.seoTitle,

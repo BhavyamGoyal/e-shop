@@ -117,6 +117,8 @@ export interface ProductInput {
   height: number | null;
   weight: number | null;
   material: string;
+  hsnCode: string;
+  gstRate: number | null;
   available: boolean;
   active: boolean;
   images: ImageInput[];

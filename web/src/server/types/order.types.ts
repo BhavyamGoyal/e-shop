@@ -10,6 +10,8 @@ export interface OrderLineRecord {
   unitAmount: number;
   quantity: number;
   customization?: CartCustomization | null;
+  hsnCode?: string;
+  gstRate?: number | null;
 }
 
 export const INVOICE_ENTRY_TYPES = ["charge", "discount"] as const;
@@ -24,6 +26,8 @@ export interface InvoiceEntry {
 
 export const ORDER_STATUSES = ["pending", "paid", "shipped", "delivered", "cancelled"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const INVOICEABLE_STATUSES: readonly OrderStatus[] = ["paid", "shipped", "delivered"];
 
 export const PAYMENT_STATUSES = ["created", "captured", "failed"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];

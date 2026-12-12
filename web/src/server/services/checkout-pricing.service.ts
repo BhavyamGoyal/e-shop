@@ -109,6 +109,8 @@ async function priceLine(line: RequestedLine): Promise<PricedLine> {
       unitAmount: Math.round((variant?.price ?? product.price) * 100),
       quantity: line.quantity,
       customization,
+      hsnCode: product.hsnCode ?? "",
+      gstRate: product.gstRate ?? null,
     },
     manufacturingDays: product.manufacturingDays ?? DEFAULT_MANUFACTURING_DAYS,
     weightGrams: unitGrams * line.quantity,

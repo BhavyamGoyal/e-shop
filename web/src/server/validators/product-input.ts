@@ -3,6 +3,9 @@ import type { CostInput, ImageInput, MetaDataInput, OptionInput, ProductInput, R
 
 type Raw = Record<string, unknown>;
 
+const HSN_CODE = /^(\d{4}|\d{6}|\d{8})$/;
+const GST_RATES: readonly number[] = [0, 3, 5, 12, 18, 28, 40];
+
 const asRecord = (value: unknown): Raw =>
   value && typeof value === "object" ? (value as Raw) : {};
 
@@ -30,6 +33,20 @@ function wholeDays(value: unknown, label: string): number {
   const parsed: number = amount(value, label);
   if (!Number.isInteger(parsed)) throw new ValidationError(`${label} must be a whole number`);
   return parsed;
+}
+
+function hsnCode(value: unknown): string {
+  const code: string = text(value);
+  if (code && !HSN_CODE.test(code)) throw new ValidationError("HSN code must be 4, 6 or 8 digits");
+  return code;
+}
+
+function gstRate(value: unknown): number | null {
+  const rate: number | null = optionalAmount(value, "GST rate");
+  if (rate !== null && !GST_RATES.includes(rate)) {
+    throw new ValidationError(`GST rate must be one of ${GST_RATES.join(", ")}`);
+  }
+  return rate;
 }
 
 export const slugify = (value: string): string =>
@@ -116,6 +133,8 @@ export function parseProductInput(payload: unknown): ProductInput {
     height: optionalAmount(raw.height, "Height"),
     weight: optionalAmount(raw.weight, "Weight"),
     material: text(raw.material),
+    hsnCode: hsnCode(raw.hsnCode),
+    gstRate: gstRate(raw.gstRate),
     available: raw.available !== false,
     active: raw.active !== false,
     images: list(raw.images).map(toImage).filter((image: ImageInput): boolean => image.url.length > 0),

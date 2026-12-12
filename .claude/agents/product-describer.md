@@ -27,6 +27,7 @@ Write a single JSON object using only these keys, with the schema's names and ty
 - `descriptionHtml` (string): sales-friendly copy, 80 to 200 words, using `<p>`, `<ul>`, `<li>`, `<h3>`.
 - `descriptionText` (string): the same copy as plain text.
 - `manufacturingDays` (integer): only if printed in an image, otherwise `0`.
+- `hsnCode` (string) and `gstRate` (number): the GST classification. Use candles `340600` 5; board games and chess `950490` 5; non-electronic toys `950300` 5; LED table and desk lamps `940521` 18; LED wall and ceiling lamps `940511` 18; plastic decor, sculptures, vases, incense holders, piggy banks and fridge magnets `392640` 18; pen holders and desk organisers `392610` 18; bowls, coasters and kitchen or bathroom holders `392490` 18; planters, keychains, jewellery boxes, photo frames, gadget stands and other plastic articles `392690` 18; plastic pet furniture `940370` 18. If none fits, leave both out and say so in your report.
 - `seo` (object): `{ "title": string, "description": string }`, with the title under 60 characters and the description under 160.
 
 Valid JSON only: double quotes, no trailing commas, no comments.

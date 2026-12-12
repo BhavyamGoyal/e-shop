@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { formatPaise } from "@/lib/format-price";
-import type { InvoiceEntry, OrderLineRecord } from "@/server/types/order.types";
+import { INVOICEABLE_STATUSES, type InvoiceEntry, type OrderLineRecord } from "@/server/types/order.types";
 import type { OrderDetail } from "@/server/types/order-view.types";
 import { Heading, Text } from "../atoms";
 import { Card, StatusBadge } from "../molecules";
 import { CustomizationButton } from "./CustomizationButton";
+import { InvoiceButton } from "./InvoiceButton";
 
 const mapLink = (order: OrderDetail): string | null => {
   const point = order.shippingAddress.location;
@@ -43,9 +44,12 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
             {order.email}{order.isLoggedOutOrder ? " (logged out order)" : ""} · placed {new Date(order.createdAt).toLocaleString()}
           </Text>
         </div>
-        <Link href="/admin/orders" className="text-sm font-medium text-muted-foreground hover:text-primary">
-          Back to orders
-        </Link>
+        <div className="flex items-start gap-3">
+          {INVOICEABLE_STATUSES.includes(order.status) ? <InvoiceButton orderNumber={order.orderNumber} /> : null}
+          <Link href="/admin/orders" className="text-sm font-medium text-muted-foreground hover:text-primary">
+            Back to orders
+          </Link>
+        </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="flex flex-col gap-2">

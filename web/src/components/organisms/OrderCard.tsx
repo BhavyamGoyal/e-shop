@@ -4,6 +4,8 @@ import { formatPaise } from "@/lib/format-price";
 import { formatDate, isInProgress, STATUS_LABEL, STATUS_TONE } from "@/lib/order-status";
 import type { OrderLineRecord } from "@/server/types/order.types";
 import type { OrderDetail } from "@/server/types/order-view.types";
+import { INVOICEABLE_STATUSES } from "@/server/types/order.types";
+import { InvoiceButton } from "./InvoiceButton";
 
 interface OrderCardProps {
   order: OrderDetail;
@@ -44,6 +46,7 @@ export function OrderCard({ order }: OrderCardProps) {
       <Text tone="muted" className="border-t border-(--pp-line) pt-4 text-sm">
         Ship to {address.fullName}, {[address.line1, address.line2].filter(Boolean).join(", ")}, {address.city}, {address.state} {address.postalCode}
       </Text>
+      {INVOICEABLE_STATUSES.includes(order.status) && <InvoiceButton orderNumber={order.orderNumber} />}
     </li>
   );
 }
