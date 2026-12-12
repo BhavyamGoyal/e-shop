@@ -1,5 +1,7 @@
 import { ApiError } from "../../http/errors";
+import type { ReferenceMatch, TrackingResult } from "../../types/shipment.types";
 import { BaseDeliveryPartner } from "./base-delivery-partner";
+import { parseDelhiveryReference, parseDelhiveryTracking, type DelhiveryTrackingResponse } from "./delhivery-tracking";
 
 interface PincodeResponse {
   delivery_codes?: { postal_code?: { pre_paid?: string } }[];
@@ -33,6 +35,22 @@ export class DelhiveryPartner extends BaseDeliveryPartner {
     });
     if (!response.ok) throw new ApiError(502, "Delivery partner could not process the request");
     return (await response.json()) as T;
+  }
+
+  trackingUrl(waybill: string): string {
+    return `https://www.delhivery.com/track/package/${encodeURIComponent(waybill)}`;
+  }
+
+  async track(waybill: string): Promise<TrackingResult | null> {
+    return parseDelhiveryTracking(
+      await this.get<DelhiveryTrackingResponse>(`/api/v1/packages/json/?waybill=${encodeURIComponent(waybill)}`),
+    );
+  }
+
+  async trackByReference(reference: string): Promise<ReferenceMatch | null> {
+    return parseDelhiveryReference(
+      await this.get<DelhiveryTrackingResponse>(`/api/v1/packages/json/?ref_ids=${encodeURIComponent(reference)}`),
+    );
   }
 
   protected async isServiceable(pincode: string): Promise<boolean> {

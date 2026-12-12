@@ -1,4 +1,5 @@
 export { Card } from "./Card";
+export { ShipmentTimeline } from "./ShipmentTimeline";
 export { FormField, type FormFieldProps } from "./FormField";
 export { IconField, type IconFieldProps } from "./IconField";
 export { ThemeOption } from "./ThemeOption";

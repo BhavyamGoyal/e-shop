@@ -1,11 +1,13 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { formatPaise } from "@/lib/format-price";
 import { INVOICEABLE_STATUSES, type InvoiceEntry, type OrderLineRecord } from "@/server/types/order.types";
 import type { OrderDetail } from "@/server/types/order-view.types";
-import { Heading, Text } from "../atoms";
+import { Heading, LocalTime, Text } from "../atoms";
 import { Card, StatusBadge } from "../molecules";
 import { CustomizationButton } from "./CustomizationButton";
 import { InvoiceButton } from "./InvoiceButton";
+import { ShipmentAdminCard } from "./ShipmentAdminCard";
 
 const mapLink = (order: OrderDetail): string | null => {
   const point = order.shippingAddress.location;
@@ -22,7 +24,7 @@ function adjustments(order: OrderDetail): InvoiceEntry[] {
   return legacy;
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex justify-between gap-4 text-sm">
       <dt className="text-muted-foreground">{label}</dt>
@@ -41,7 +43,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
         <div>
           <Heading level={2}>{order.orderNumber}</Heading>
           <Text tone="muted" className="text-sm">
-            {order.email}{order.isLoggedOutOrder ? " (logged out order)" : ""} · placed {new Date(order.createdAt).toLocaleString()}
+            {order.email}{order.isLoggedOutOrder ? " (logged out order)" : ""} · placed <LocalTime iso={order.createdAt} />
           </Text>
         </div>
         <div className="flex items-start gap-3">
@@ -51,6 +53,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
           </Link>
         </div>
       </div>
+      <ShipmentAdminCard order={order} />
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="flex flex-col gap-2">
           <Heading level={3}>Payment</Heading>
@@ -69,7 +72,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
                 <Row label="Razorpay order" value={payment.providerOrderId} />
                 <Row label="Razorpay payment" value={payment.providerPaymentId ?? "-"} />
                 <Row label="Signature verified" value={payment.signatureVerified ? "Yes" : "No"} />
-                <Row label="Captured at" value={payment.capturedAt ? new Date(payment.capturedAt).toLocaleString() : "-"} />
+                <Row label="Captured at" value={payment.capturedAt ? <LocalTime iso={payment.capturedAt} /> : "-"} />
                 {payment.failureReason ? <Row label="Failure reason" value={payment.failureReason} /> : null}
               </>
             ) : (

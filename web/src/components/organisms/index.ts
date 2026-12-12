@@ -78,3 +78,4 @@ export { CouponsManager } from "./CouponsManager";
 export { GuestCheckoutForm } from "./GuestCheckoutForm";
 export { SearchBox } from "./SearchBox";
 export { MobileSearch } from "./MobileSearch";
+export { OrderTrackingView } from "./OrderTrackingView";

@@ -1,6 +1,7 @@
 import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
 import { pointSchema } from "./address.model";
 import { INVOICE_ENTRY_TYPES, ORDER_STATUSES } from "../types/order.types";
+import { SHIPMENT_PHASES } from "../types/shipment.types";
 
 const lineSchema = new Schema(
   {
@@ -45,6 +46,26 @@ const deliverySchema = new Schema(
   { _id: false },
 );
 
+const shipmentEventSchema = new Schema(
+  { status: String, location: String, note: String, at: Date },
+  { _id: false },
+);
+
+const shipmentSchema = new Schema(
+  {
+    partnerId: { type: String, required: true },
+    waybill: { type: String, required: true },
+    phase: { type: String, enum: [...SHIPMENT_PHASES, null], default: null },
+    statusText: { type: String, default: "" },
+    location: { type: String, default: "" },
+    note: { type: String, default: "" },
+    expectedDate: { type: Date, default: null },
+    events: { type: [shipmentEventSchema], default: [] },
+    syncedAt: { type: Date, default: null },
+  },
+  { _id: false },
+);
+
 const invoiceEntrySchema = new Schema(
   {
     type: { type: String, enum: INVOICE_ENTRY_TYPES, required: true },
@@ -69,6 +90,7 @@ const orderSchema = new Schema(
     couponCode: { type: String, default: null },
     deliveryCharge: { type: Number, default: 0, min: 0, validate: Number.isInteger },
     delivery: { type: deliverySchema, default: undefined },
+    shipment: { type: shipmentSchema, default: undefined },
     invoiceData: { type: [invoiceEntrySchema], default: [] },
     total: { type: Number, required: true, min: 0, validate: Number.isInteger },
     tinglePointsUsed: { type: Number, default: 0, min: 0, validate: Number.isInteger },

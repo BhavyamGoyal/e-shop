@@ -12,7 +12,7 @@ interface AccountSidebarProps {
 
 export function AccountSidebar({ profile, current }: AccountSidebarProps) {
   return (
-    <aside className="flex flex-col gap-2 lg:sticky lg:top-6 lg:self-start">
+    <aside className="flex min-w-0 flex-col gap-2 lg:sticky lg:top-6 lg:self-start">
       {profile && (
         <div className="mb-2 hidden items-center gap-3 border-b border-(--pp-line) px-3 pb-5 lg:flex">
           <Avatar profile={profile} />

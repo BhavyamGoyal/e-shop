@@ -1,4 +1,5 @@
 import type { DeliveryPartnerOption, DeliveryQuote } from "../../types/delivery.types";
+import type { ReferenceMatch, TrackingResult } from "../../types/shipment.types";
 
 export abstract class BaseDeliveryPartner {
   abstract readonly id: string;
@@ -7,6 +8,10 @@ export abstract class BaseDeliveryPartner {
   protected abstract isServiceable(pincode: string): Promise<boolean>;
   protected abstract transitDays(originPincode: string, destinationPincode: string): Promise<number>;
   protected abstract shippingCharge(originPincode: string, destinationPincode: string, weightGrams: number): Promise<number>;
+
+  abstract trackingUrl(waybill: string): string;
+  abstract track(waybill: string): Promise<TrackingResult | null>;
+  abstract trackByReference(reference: string): Promise<ReferenceMatch | null>;
 
   option(): DeliveryPartnerOption {
     return { id: this.id, name: this.name };

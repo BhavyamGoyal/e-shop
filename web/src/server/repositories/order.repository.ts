@@ -2,7 +2,8 @@ import { connectDb } from "../db/connect";
 import { OrderModel, type OrderDocument } from "../models/order.model";
 import type { AddressSnapshot } from "../types/address.types";
 import type { OrderDelivery } from "../types/delivery.types";
-import type { InvoiceEntry, OrderLineRecord } from "../types/order.types";
+import type { InvoiceEntry, OrderLineRecord, OrderStatus } from "../types/order.types";
+import type { TrackingResult } from "../types/shipment.types";
 
 export type StoredOrder = OrderDocument & { _id: unknown };
 
@@ -53,6 +54,21 @@ export const orderRepository = {
       { _id: orderId, status: "pending" },
       { $set: { status: "paid", paidAt: new Date() } },
     ).lean<StoredOrder>();
+  },
+
+  async setShipment(orderNumber: string, shipment: { partnerId: string; waybill: string } | null): Promise<void> {
+    await connectDb();
+    await OrderModel.updateOne(
+      { orderNumber },
+      shipment ? { $set: { shipment, status: "paid" } } : { $unset: { shipment: 1 }, $set: { status: "paid" } },
+    );
+  },
+
+  async applyTracking(orderNumber: string, waybill: string, result: TrackingResult | null, status: OrderStatus): Promise<void> {
+    await connectDb();
+    const fields: Record<string, unknown> = { "shipment.syncedAt": new Date(), status };
+    for (const [key, value] of Object.entries(result ?? {})) fields[`shipment.${key}`] = value;
+    await OrderModel.updateOne({ orderNumber, "shipment.waybill": waybill }, { $set: fields });
   },
 
   async countPendingWithCoupon(userId: string, couponId: string, since: Date): Promise<number> {

@@ -5,6 +5,7 @@ import type { AddressSnapshot } from "../types/address.types";
 import type { InvoiceEntry, OrderLineRecord } from "../types/order.types";
 import type { OrderDetail, OrderSummary, PaymentView } from "../types/order-view.types";
 import { toPoint } from "./address.mapper";
+import { toShipmentView } from "./shipment.mapper";
 
 type StoredOrder = OrderDocument & { _id: unknown };
 type StoredPayment = PaymentDocument & { _id: unknown };
@@ -45,6 +46,7 @@ export const toOrderSummary = (order: StoredOrder, payment: StoredPayment | null
         estimatedDate: order.delivery.estimatedDate,
       }
     : null,
+  shipment: toShipmentView(order.shipment),
   total: order.total,
   currency: order.currency,
   status: order.status,

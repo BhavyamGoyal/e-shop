@@ -1,15 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "../atoms";
 import { AlertMessage, CheckField, FormField } from "../molecules";
+import { AddressFields } from "./AddressFields";
+import { LazyLocationPicker } from "./LazyLocationPicker";
 import type { AddressInput, AddressRecord } from "@/server/types/address.types";
-
-const LocationPicker = dynamic(() => import("./LocationPicker").then((module) => module.LocationPicker), {
-  ssr: false,
-  loading: () => <div className="h-64 w-full animate-pulse rounded-lg bg-muted" />,
-});
 
 interface AddressFormProps {
   initial: AddressRecord | null;
@@ -17,7 +13,7 @@ interface AddressFormProps {
   onCancel: () => void;
 }
 
-type TextKey = "label" | "fullName" | "phone" | "line1" | "line2" | "landmark" | "city" | "state" | "postalCode";
+type TextKey = "label" | "phone";
 
 const EMPTY: AddressInput = {
   label: "Home",
@@ -65,17 +61,15 @@ export function AddressForm({ initial, onSubmit, onCancel }: AddressFormProps) {
   return (
     <form onSubmit={(event: FormEvent): void => void submit(event)} className="flex flex-col gap-4 rounded-2xl border border-(--pp-line) bg-(--pp-card) p-4 md:p-5">
       <div className="grid gap-4 md:grid-cols-2">
-        {field("fullName", "Full name", { required: true })}
-        {field("phone", "Mobile number", { required: true, inputMode: "tel", maxLength: 15 })}
-        {field("line1", "Flat, house no., building", { required: true })}
-        {field("line2", "Area, street, locality")}
-        {field("landmark", "Landmark (optional)")}
-        {field("postalCode", "PIN code", { required: true, inputMode: "numeric", maxLength: 6 })}
-        {field("city", "City", { required: true })}
-        {field("state", "State", { required: true })}
+        <AddressFields
+          idPrefix="address"
+          values={draft}
+          onChange={(key, value): void => setDraft({ ...draft, [key]: value })}
+          phoneField={field("phone", "Mobile number", { required: true, inputMode: "tel", maxLength: 15 })}
+        />
         {field("label", "Save as (Home, Work...)", { required: true, maxLength: 30 })}
       </div>
-      <LocationPicker value={draft.location} onChange={(location): void => setDraft((current) => ({ ...current, location }))} />
+      <LazyLocationPicker value={draft.location} onChange={(location): void => setDraft((current) => ({ ...current, location }))} />
       <CheckField
         label="Make this my default address"
         checked={draft.isDefault || (initial?.isDefault ?? false)}

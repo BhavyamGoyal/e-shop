@@ -1,3 +1,4 @@
+import type { AddressTextKey, GeoPoint } from "./address.types";
 import type { CartCustomization } from "@/customizers/core";
 
 export interface OrderLineRecord {
@@ -42,14 +43,8 @@ export interface CheckoutOrder {
   name: string;
 }
 
-export interface GuestAddress {
-  fullName: string;
-  line1: string;
-  line2: string;
-  landmark: string;
-  city: string;
-  state: string;
-  postalCode: string;
+export interface GuestAddress extends Record<AddressTextKey, string> {
+  location: GeoPoint | null;
 }
 
 export interface GuestCheckout {

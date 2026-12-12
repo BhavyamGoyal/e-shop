@@ -6,6 +6,7 @@ export { Input } from "./Input";
 export { JsonLd } from "./JsonLd";
 export { Seo } from "./Seo";
 export { Label } from "./Label";
+export { LocalTime } from "./LocalTime";
 export { Swatch, type SwatchProps } from "./Swatch";
 export { Text, type TextProps } from "./Text";
 export { Textarea } from "./Textarea";

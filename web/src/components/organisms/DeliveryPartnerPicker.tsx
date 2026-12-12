@@ -8,6 +8,7 @@ interface DeliveryPartnerPickerProps {
   onSelect: (id: string) => void;
   state: DeliveryEstimateState;
   hasPincode: boolean;
+  onEnterPincode: () => void;
 }
 
 const formatDate = (iso: string): string =>
@@ -22,7 +23,7 @@ function message({ estimate, loading, error }: DeliveryEstimateState, hasPincode
   return `Estimated delivery by ${formatDate(estimate.estimatedDate)}`;
 }
 
-export function DeliveryPartnerPicker({ partners, selected, onSelect, state, hasPincode }: DeliveryPartnerPickerProps) {
+export function DeliveryPartnerPicker({ partners, selected, onSelect, state, hasPincode, onEnterPincode }: DeliveryPartnerPickerProps) {
   const unserviceable: boolean = state.estimate !== null && !state.estimate.serviceable;
   return (
     <div className="flex flex-col gap-1.5 text-sm">
@@ -36,6 +37,11 @@ export function DeliveryPartnerPicker({ partners, selected, onSelect, state, has
         onChange={(event): void => onSelect(event.target.value)}
       />
       <span className={unserviceable || state.error ? "text-red-600" : "font-bold text-(--pp-muted)"}>{message(state, hasPincode)}</span>
+      {!hasPincode && (
+        <button type="button" onClick={onEnterPincode} className="self-start font-semibold text-primary underline">
+          Enter PIN code
+        </button>
+      )}
     </div>
   );
 }

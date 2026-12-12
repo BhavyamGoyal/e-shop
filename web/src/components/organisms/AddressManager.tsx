@@ -57,7 +57,7 @@ export function AddressManager({ selectedId, onSelect, onPostalCode, loginNext }
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">{onSelect ? "Delivery address" : "Your addresses"}</h2>
-        {editing === null && <Button size="sm" variant="outline" tone="secondary" onClick={(): void => setEditing("new")}>Add address</Button>}
+        {editing === null && <Button id="add-address" size="sm" variant="outline" tone="secondary" onClick={(): void => setEditing("new")}>Add address</Button>}
       </div>
       {state.error && <AlertMessage tone="danger" message={state.error} />}
       {editing !== null && (

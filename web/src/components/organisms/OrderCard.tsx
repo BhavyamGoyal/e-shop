@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Badge, Text } from "../atoms";
 import { OrderTracker } from "../molecules";
 import { formatPaise } from "@/lib/format-price";
@@ -46,7 +47,17 @@ export function OrderCard({ order }: OrderCardProps) {
       <Text tone="muted" className="border-t border-(--pp-line) pt-4 text-sm">
         Ship to {address.fullName}, {[address.line1, address.line2].filter(Boolean).join(", ")}, {address.city}, {address.state} {address.postalCode}
       </Text>
-      {INVOICEABLE_STATUSES.includes(order.status) && <InvoiceButton orderNumber={order.orderNumber} />}
+      {INVOICEABLE_STATUSES.includes(order.status) && (
+        <div className="flex flex-wrap items-start gap-3">
+          <Link
+            href={`/account/orders/${order.orderNumber}`}
+            className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90"
+          >
+            {order.status === "delivered" ? "View delivery details" : "Track order"}
+          </Link>
+          <InvoiceButton orderNumber={order.orderNumber} />
+        </div>
+      )}
     </li>
   );
 }

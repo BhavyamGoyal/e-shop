@@ -13,6 +13,7 @@ import { EarnPointsNote } from "./EarnPointsNote";
 import { GuestCheckoutForm } from "./GuestCheckoutForm";
 import { TinglePointsRedeem } from "./TinglePointsRedeem";
 import { useHydrated } from "@/hooks/useHydrated";
+import { drawAttention } from "@/lib/draw-attention";
 import { formatPaise, formatPrice } from "@/lib/format-price";
 import { EMPTY_GUEST, isGuestReady } from "@/lib/guest-checkout";
 import { useProfile } from "@/lib/use-profile";
@@ -27,6 +28,8 @@ import type { DeliveryPartnerOption } from "@/server/types/delivery.types";
 import type { UserCouponView } from "@/server/types/coupon.types";
 import type { GuestCheckout } from "@/server/types/order.types";
 import type { CartItem } from "@/stores/cart/Cart.types";
+
+const PINCODE_TARGETS: string[] = ["guest-postalCode", "address-postalCode", "add-address"];
 
 const subtotalOf = (items: CartItem[]): number =>
   items.reduce((total: number, item: CartItem): number => total + item.price * item.quantity, 0);
@@ -170,6 +173,7 @@ export function CartView() {
             onSelect={setPartnerId}
             state={delivery}
             hasPincode={/^[1-9]\d{5}$/.test(pincode.trim())}
+            onEnterPincode={(): void => drawAttention(PINCODE_TARGETS)}
           />
         )}
         <CouponApply coupons={coupons} payablePaise={afterPointsPaise} onApply={setCouponCode} />

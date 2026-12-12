@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatPrice } from "@/lib/format-price";
 import type { CartDetail, CartLineRecord } from "@/server/types/cart.types";
-import { Heading, Text } from "../atoms";
+import { Heading, LocalTime, Text } from "../atoms";
 import { CustomizationButton } from "./CustomizationButton";
 
 export function CartDetailView({ cart }: { cart: CartDetail }) {
@@ -12,7 +12,7 @@ export function CartDetailView({ cart }: { cart: CartDetail }) {
           <Heading level={2}>{cart.email}</Heading>
           <Text tone="muted" className="text-sm">
             {cart.name ? `${cart.name} · ` : ""}
-            {cart.itemCount} products · {formatPrice(cart.total)} · updated {new Date(cart.updatedAt).toLocaleString()}
+            {cart.itemCount} products · {formatPrice(cart.total)} · updated <LocalTime iso={cart.updatedAt} />
           </Text>
         </div>
         <Link href="/admin/carts" className="text-sm font-medium text-muted-foreground hover:text-primary">

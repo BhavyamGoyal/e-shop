@@ -3,6 +3,8 @@ export interface GeoPoint {
   lng: number;
 }
 
+export type AddressTextKey = "fullName" | "line1" | "line2" | "landmark" | "city" | "state" | "postalCode";
+
 export interface AddressInput {
   label: string;
   fullName: string;

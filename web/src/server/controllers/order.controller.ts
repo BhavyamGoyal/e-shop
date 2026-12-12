@@ -26,6 +26,12 @@ async function detailOf(orderNumber: string, userId?: string): Promise<OrderDeta
 }
 
 export const orderController = {
+  detailOf,
+
+  async mine(orderNumber: string): Promise<OrderDetail> {
+    return detailOf(orderNumber, String((await requireCustomer())._id));
+  },
+
   async listAll(): Promise<OrderSummary[]> {
     await requireStaff();
     return summaries(await orderRepository.list({}, LIST_LIMIT));

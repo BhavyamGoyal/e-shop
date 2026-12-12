@@ -1,6 +1,7 @@
 import type { AddressSnapshot } from "./address.types";
 import type { OrderDelivery } from "./delivery.types";
 import type { InvoiceEntry, OrderLineRecord, OrderStatus, PaymentStatus } from "./order.types";
+import type { ShipmentView } from "./shipment.types";
 
 export interface PaymentView {
   status: PaymentStatus;
@@ -24,6 +25,7 @@ export interface OrderSummary {
   deliveryCharge: number;
   invoiceData: InvoiceEntry[];
   delivery: OrderDelivery | null;
+  shipment: ShipmentView | null;
   total: number;
   currency: string;
   status: OrderStatus;
