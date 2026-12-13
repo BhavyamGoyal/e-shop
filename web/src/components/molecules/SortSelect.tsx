@@ -15,7 +15,7 @@ interface SortSelectProps {
 
 export function SortSelect({ value }: SortSelectProps) {
   return (
-    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+    <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted-foreground">
       Sort by
       <select
         name="sort"

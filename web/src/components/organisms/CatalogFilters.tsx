@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { FilterGroup, FilterOption } from "../molecules";
+import { buildQueryString } from "@/lib/catalog-url";
 import type { CatalogFacets, FacetValue, ProductQuery } from "@/server/types/product.types";
 
 interface CatalogFiltersProps {
   facets: CatalogFacets;
   query: ProductQuery;
   basePath: string;
+  scope?: string;
 }
 
 interface PriceFieldProps {
@@ -14,6 +16,8 @@ interface PriceFieldProps {
   placeholder: number;
   value?: number;
 }
+
+const ALL_PATH = "/product";
 
 const priceInput =
   "w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-ring";
@@ -45,13 +49,23 @@ function renderOptions(name: string, values: FacetValue[], selected: string[]) {
   ));
 }
 
-export function CatalogFilters({ facets, query, basePath }: CatalogFiltersProps) {
+export function CatalogFilters({ facets, query, basePath, scope }: CatalogFiltersProps) {
   const availability: number = Number(query.available === true) + Number(query.onSale === true);
   const price: number = Number(query.minPrice !== undefined) + Number(query.maxPrice !== undefined);
   const active: number = availability + price + query.productTypes.length + query.tags.length;
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <span className="text-sm text-muted-foreground">Filter:</span>
+    <div className="flex shrink-0 items-center gap-3 md:shrink md:flex-wrap">
+      <span className="hidden text-sm text-muted-foreground md:inline">Filter:</span>
+      {scope && (
+        <Link
+          href={`${ALL_PATH}${buildQueryString(query, 1)}`}
+          aria-label={`Remove ${scope} filter and show all products`}
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-primary bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+        >
+          {scope}
+          <span aria-hidden="true">✕</span>
+        </Link>
+      )}
       <FilterGroup title="Availability" selected={availability}>
         <FilterOption name="available" value="true" label="In stock only" checked={query.available === true} />
         <FilterOption name="onSale" value="true" label="On sale" checked={query.onSale === true} />
@@ -75,10 +89,10 @@ export function CatalogFilters({ facets, query, basePath }: CatalogFiltersProps)
       )}
       {active > 0 && (
         <Link
-          href={basePath}
-          shallow
+          href={ALL_PATH}
+          shallow={basePath === ALL_PATH}
           scroll={false}
-          className="text-sm text-muted-foreground underline hover:text-foreground"
+          className="whitespace-nowrap text-sm text-muted-foreground underline hover:text-foreground"
         >
           Remove all
         </Link>

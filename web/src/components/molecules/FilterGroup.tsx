@@ -21,8 +21,8 @@ export function FilterGroup({ title, children, selected = 0 }: FilterGroupProps)
   }, []);
 
   return (
-    <details ref={ref} className="group relative">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:border-primary group-open:border-primary [&::-webkit-details-marker]:hidden">
+    <details ref={ref} className="group relative shrink-0">
+      <summary className="flex cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:border-primary group-open:border-primary [&::-webkit-details-marker]:hidden">
         {title}
         {selected > 0 && (
           <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs text-primary-foreground">
@@ -41,7 +41,8 @@ export function FilterGroup({ title, children, selected = 0 }: FilterGroupProps)
           <path d="M6 9l6 6 6-6" />
         </svg>
       </summary>
-      <div className="absolute left-0 top-full z-20 mt-2 flex max-h-80 w-64 flex-col gap-2.5 overflow-y-auto rounded-xl border border-border bg-background p-4 shadow-lg">
+      <div className="absolute left-0 top-full z-20 mt-2 flex max-h-80 w-64 flex-col gap-2.5 overflow-y-auto rounded-xl border border-border bg-background p-4 shadow-lg max-md:fixed max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:z-[60] max-md:mt-0 max-md:max-h-[60vh] max-md:w-auto max-md:rounded-b-none max-md:rounded-t-2xl max-md:pb-8">
+        <p className="text-sm font-semibold text-foreground md:hidden">{title}</p>
         {children}
       </div>
     </details>

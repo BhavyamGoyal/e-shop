@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { SITE_URL } from "./src/lib/site";
 
 const NO_INDEX_HEADERS = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
 
@@ -11,6 +12,7 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  env: { SITE_URL },
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: {
     "/api/orders/\\[orderNumber\\]/invoice": ["./node_modules/@expo-google-fonts/noto-sans-devanagari/{400Regular,700Bold}/*.ttf", "./public/logo_v1_invoice.png"],

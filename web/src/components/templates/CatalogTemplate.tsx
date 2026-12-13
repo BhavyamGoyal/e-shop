@@ -14,28 +14,39 @@ interface CatalogTemplateProps {
 export function CatalogTemplate({ header, shop, catalog }: CatalogTemplateProps) {
   const { title, description, basePath, facets } = catalog;
   const { search, loading, query, meta, products }: CatalogState = useCatalog(catalog);
+  const count: string = loading ? "Loading…" : `${meta.total} ${meta.total === 1 ? "product" : "products"}`;
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SiteHeader header={header} />
-      <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 pt-10 pb-16 md:px-10">
-        <h1 className="text-center text-3xl font-semibold md:text-4xl">{title}</h1>
+      <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 pt-4 pb-16 md:px-10 md:pt-10">
+        <div className="flex items-baseline justify-between gap-3 md:block md:text-center">
+          <h1 className="text-xl font-semibold md:text-4xl">{title}</h1>
+          <span className="shrink-0 text-sm text-muted-foreground md:hidden">{count}</span>
+        </div>
         {query.q ? (
-          <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">Results for “{query.q}”</p>
+          <p className="mt-1 text-sm text-muted-foreground md:mx-auto md:mt-2 md:max-w-2xl md:text-center md:text-base">
+            Results for “{query.q}”
+          </p>
         ) : (
-          description && <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">{description}</p>
+          description && (
+            <p className="mx-auto mt-2 hidden max-w-2xl text-center text-muted-foreground md:block">{description}</p>
+          )
         )}
-        <AutoSubmitForm key={search} action={basePath} className="mt-8">
+        <AutoSubmitForm key={search} action={basePath} className="mt-3 md:mt-8">
           {query.q && <input type="hidden" name="q" value={query.q} />}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-4">
-            <CatalogFilters facets={facets} query={query} basePath={basePath} />
-            <div className="flex items-center gap-5">
+          <div className="-mx-4 flex items-center gap-3 overflow-x-auto border-y border-border px-4 py-3 [scrollbar-width:none] md:mx-0 md:flex-wrap md:justify-between md:gap-4 md:overflow-visible md:px-0 md:py-4 [&::-webkit-scrollbar]:hidden">
+            <CatalogFilters
+              facets={facets}
+              query={query}
+              basePath={basePath}
+              scope={basePath === "/product" ? undefined : title}
+            />
+            <div className="flex shrink-0 items-center gap-5">
               <SortSelect value={query.sort} />
-              <span className="text-sm text-muted-foreground">
-                {loading ? "Loading…" : `${meta.total} ${meta.total === 1 ? "product" : "products"}`}
-              </span>
+              <span className="hidden text-sm text-muted-foreground md:inline">{count}</span>
             </div>
           </div>
-          <div className="mt-8">
+          <div className="mt-5 md:mt-8">
             {loading ? (
               <div role="status" aria-live="polite" className="grid min-h-80 place-items-center text-muted-foreground">
                 Loading products…
