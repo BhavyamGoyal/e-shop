@@ -31,6 +31,8 @@ export class ProductController {
 
   facets = (collections: string[]): Promise<CatalogFacets> => this.repository.facets(collections);
 
+  countActive = (): Promise<number> => this.repository.countActive();
+
   sitemapEntries = (): Promise<ProductSitemapEntry[]> => this.repository.sitemapEntries();
 
   findByHandle = async (handle: string): Promise<ProductDetail> => {

@@ -106,6 +106,11 @@ export const productRepository = {
     return { items, total };
   },
 
+  async countActive(): Promise<number> {
+    await connectDb();
+    return ProductModel.countDocuments(ACTIVE_PRODUCT);
+  },
+
   async findByHandle(handle: string): Promise<ProductDocument & { _id: { toString(): string } } | null> {
     await connectDb();
     return ProductModel.findOne({ handle, ...ACTIVE_PRODUCT }).lean<ProductDocument & { _id: { toString(): string } }>();

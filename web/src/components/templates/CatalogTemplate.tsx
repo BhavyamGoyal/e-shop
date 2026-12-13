@@ -12,9 +12,9 @@ interface CatalogTemplateProps {
 }
 
 export function CatalogTemplate({ header, shop, catalog }: CatalogTemplateProps) {
-  const { title, description, basePath, facets } = catalog;
+  const { title, description, basePath, facets, storeTotal } = catalog;
   const { search, loading, query, meta, products }: CatalogState = useCatalog(catalog);
-  const count: string = loading ? "Loading…" : `${meta.total} ${meta.total === 1 ? "product" : "products"}`;
+  const count: string = loading ? "Loading…" : `${meta.total} of ${storeTotal} ${storeTotal === 1 ? "product" : "products"}`;
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SiteHeader header={header} />

@@ -20,6 +20,7 @@ export interface CatalogData {
   query: ProductQuery;
   facets: CatalogFacets;
   meta: Pagination;
+  storeTotal: number;
   products: Product[];
 }
 
@@ -40,9 +41,10 @@ export async function buildCategoryCatalogData(slug: string): Promise<CatalogDat
   if (!category) return null;
 
   const query: ProductQuery = { ...parseQuery({}), categories: [slug], tags: [], collections: [] };
-  const [page, facets] = await Promise.all([
+  const [page, facets, storeTotal] = await Promise.all([
     productController.search(query),
     productController.facets([]),
+    productController.countActive(),
   ]);
 
   return {
@@ -52,6 +54,7 @@ export async function buildCategoryCatalogData(slug: string): Promise<CatalogDat
     query,
     facets,
     meta: page.meta,
+    storeTotal,
     products: page.data.map(toProduct),
   };
 }
@@ -69,9 +72,10 @@ export async function buildCatalogData(
   const collections: string[] = handle ? [handle] : [];
   const query: ProductQuery = { ...parsed, collections };
 
-  const [page, facets] = await Promise.all([
+  const [page, facets, storeTotal] = await Promise.all([
     productController.search(query),
     productController.facets(collections),
+    productController.countActive(),
   ]);
 
   return {
@@ -83,6 +87,7 @@ export async function buildCatalogData(
     query,
     facets,
     meta: page.meta,
+    storeTotal,
     products: page.data.map(toProduct),
   };
 }
